@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kuis IPS Kelas 8 - ASAS 1</title>
+<style>
+  :root{
+    --bg:#f0f4f8;
+    --card:#ffffff;
+    --ink:#1e293b;
+    --muted:#64748b;
+    --line:#cbd5e1;
+    --blue:#0ea5e9;
+    --blue-soft:#e0f2fe;
+    --green:#16a34a;
+    --green-soft:#dcfce7;
+    --red:#dc2626;
+    --red-soft:#fee2e2;
+    --amber:#d97706;
+    --radius:16px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    padding:24px 16px 60px;
+  }
+  .wrap{width:100%;max-width:850px}
+
+  /* Header */
+  header{margin-bottom:20px}
+  .brand{
+    display:flex;align-items:center;gap:10px;
+    font-size:13px;font-weight:600;color:var(--muted);
+    letter-spacing:.04em;text-transform:uppercase;
+  }
+  .brand svg{flex:none}
+  h1{font-size:22px;font-weight:700;margin-top:8px;letter-spacing:-.01em}
+  .meta{
+    display:flex;justify-content:space-between;align-items:center;
+    margin-top:14px;font-size:13px;color:var(--muted);
+    border-bottom:1px solid var(--line);padding-bottom:14px;
+    gap:12px;flex-wrap:wrap;
+  }
+  .score{font-weight:600;color:var(--ink);display:flex;align-items:center;gap:6px}
+  .score b{color:var(--blue);font-size:18px}
+  .progress-bar{height:6px;background:var(--line);border-radius:99px;margin-top:16px;overflow:hidden}
+  .progress-fill{height:100%;width:0;background:var(--blue);border-radius:99px;transition:width .35s ease}
+
+  /* Card */
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:28px;
+    margin-top:20px;
+    box-shadow:0 4px 6px -1px rgba(0,0,0,.05);
+  }
+  .tag{
+    display:inline-flex;align-items:center;
+    font-size:11px;font-weight:600;color:var(--blue);
+    background:var(--blue-soft);
+    padding:5px 12px;border-radius:99px;
+    letter-spacing:.03em;text-transform:uppercase;
+    margin-bottom:16px;
+  }
+
+  .q-text{font-size:17px;font-weight:600;line-height:1.6;margin-bottom:20px}
+
+  /* Options */
+  .options{display:flex;flex-direction:column;gap:10px}
+  .opt{
+    display:flex;align-items:flex-start;gap:14px;
+    background:#fff;
+    border:1.5px solid var(--line);
+    border-radius:12px;
+    padding:14px 18px;
+    font-size:15px;line-height:1.5;
+    text-align:left;color:var(--ink);
+    cursor:pointer;transition:all .15s ease;
+  }
+  .opt:hover:not(:disabled){border-color:#94a3b8;background:#f8fafc;transform:translateX(4px)}
+  .opt:disabled{cursor:default}
+  .opt .lt{
+    flex:none;width:26px;height:26px;border-radius:8px;
+    background:var(--bg);border:1px solid var(--line);
+    display:flex;align-items:center;justify-content:center;
+    font-size:13px;font-weight:700;color:var(--muted);
+  }
+  .opt.correct{border-color:var(--green);background:var(--green-soft)}
+  .opt.correct .lt{background:var(--green);border-color:var(--green);color:#fff}
+  .opt.wrong{border-color:var(--red);background:var(--red-soft)}
+  .opt.wrong .lt{background:var(--red);border-color:var(--red);color:#fff}
+
+  /* Feedback */
+  .fb{
+    display:none;
+    margin-top:24px;padding:20px;
+    border-radius:12px;font-size:14.5px;line-height:1.7;
+    border:1px solid var(--line);background:#f8fafc;
+  }
+  .fb.show{display:block;animation:slide .3s ease}
+  @keyframes slide{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:none}}
+  .fb-head{display:flex;align-items:center;gap:8px;font-weight:700;font-size:16px;margin-bottom:12px}
+  .fb.ok .fb-head{color:var(--green)}
+  .fb.no .fb-head{color:var(--red)}
+  .fb.ok{background:var(--green-soft);border-color:#bbf7d0}
+  .fb.no{background:var(--red-soft);border-color:#fecaca}
+  .fb p{color:#334155;margin-bottom:8px}
+  .fb .ans{font-weight:600;color:var(--ink)}
+  .fb .exp{
+    margin-top:16px;padding-top:16px;border-top:1px dashed rgba(0,0,0,.15);
+    color:#475569;
+  }
+  
+  /* Media / Visualizer Container */
+  .media-box {
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 16px;
+    margin-top: 16px;
+    text-align: center;
+    overflow-x: auto;
+  }
+  .media-box table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+    text-align: left;
+  }
+  .media-box th, .media-box td {
+    border: 1px solid var(--line);
+    padding: 8px 12px;
+  }
+  .media-box th {
+    background: #f1f5f9;
+    font-weight: 600;
+  }
+  .formula {
+    font-family: monospace; background: #f1f5f9; padding: 10px; border-radius: 6px; font-weight: bold; font-size: 16px; text-align: center;
+  }
+
+  /* Navigation */
+  .nav{display:flex;justify-content:space-between;align-items:center;margin-top:24px;gap:12px;flex-wrap:wrap}
+  .nav-group{display:flex;gap:10px}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    border:1px solid var(--line);background:#fff;color:var(--ink);
+    font-size:14px;font-weight:600;
+    padding:12px 20px;border-radius:12px;cursor:pointer;
+    transition:all .15s;
+  }
+  .btn:hover:not(:disabled){background:#f1f5f9;border-color:#cbd5e1}
+  .btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+  .btn.primary:hover:not(:disabled){background:#0284c7;border-color:#0284c7}
+  .btn:disabled{opacity:.4;cursor:not-allowed}
+  .btn svg{flex:none}
+  .btn.ghost{color:var(--muted)}
+  .btn.ghost:hover{color:var(--red);border-color:#fca5a5;background:var(--red-soft)}
+
+  /* Done Screen */
+  .done{text-align:center;padding:30px 10px}
+  .done svg{margin-bottom:16px}
+  .done h2{font-size:22px;margin-bottom:8px}
+  .done .fin{font-size:48px;font-weight:800;color:var(--blue);margin:12px 0 6px}
+  .done .sub{color:var(--muted);font-size:15px;margin-bottom:24px}
+
+  @media(max-width:480px){
+    .card{padding:20px}
+    h1{font-size:19px}
+    .q-text{font-size:15px}
+    .opt{font-size:14px;padding:12px 14px}
+    .nav{flex-direction:column}
+    .btn{width:100%}
+    .nav-group{width:100%;justify-content:space-between}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="brand">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0ea5e9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+      </svg>
+      Ilmu Pengetahuan Sosial · Kelas 8
+    </div>
+    <h1>Asesmen Sumatif Akhir Semester 1</h1>
+    <div class="meta">
+      <span>SMPN 2 Sewon · 50 Soal</span>
+      <span class="score">Skor <b id="scoreDisplay">0</b></span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progressBar"></div></div>
+  </header>
+
+  <main id="app"></main>
+
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  "use strict";
+
+  // 50 SOAL IPS KELAS 8 SESUAI KISI-KISI
+  const QS = [
+    {tag:"Kebutuhan Manusia", 
+      q:"Berdasarkan intensitasnya, kebutuhan manusia dibagi menjadi kebutuhan primer, sekunder, dan tersier. Yang termasuk contoh kebutuhan primer adalah...", 
+      opts:["Membeli mobil mewah","Makan nasi dan sayur setiap hari","Pergi berlibur ke luar negeri","Menonton konser musik"], ans:1, 
+      exp:"Kebutuhan primer adalah kebutuhan pokok yang harus dipenuhi agar manusia dapat bertahan hidup (sandang, pangan, papan). Nasi dan sayur adalah pangan. Mobil mewah dan liburan adalah kebutuhan sekunder/tersier.",
+      media:`<div style="font-size:13px; color:#475569; text-align:left;"><b>Intensitas Kebutuhan:</b><br>1. Primer (Pokok): Makan, Minum, Pakaian.<br>2. Sekunder (Tambahan): Motor, HP, Meja belajar.<br>3. Tersier (Mewah): Mobil mewah, Berlian.</div>`},
+    {tag:"Barang Modal", 
+      q:"Perhatikan barang-barang berikut! (1) Mesin jahit, (2) Kain batik, (3) Benang, (4) Gedung pabrik. Yang termasuk barang modal (barang produksi) ditunjukkan oleh nomor...", 
+      opts:["(1) dan (4)","(1) dan (2)","(2) dan (3)","(3) dan (4)"], ans:0, 
+      exp:"Barang modal (barang produksi) adalah barang yang digunakan untuk menghasilkan barang/jasa lain. Mesin jahit dan gedung pabrik adalah barang modal. Kain dan benang adalah bahan baku (barang konsumsi setengah jadi).",
+      media:`<div style="font-size:13px; color:#475569; text-align:left;"><b>Barang Modal:</b> Alat yang dipakai berulang kali untuk produksi (Mesin, Traktor, Gedung).<br><b>Bahan Baku:</b> Bahan yang habis dipakai dalam produksi (Kain, Benang, Tepung).</div>`},
+    {tag:"Faktor Kebutuhan", 
+      q:"Rina pindah dari desa pegunungan yang sejuk ke kota pantai yang sangat panas. Karena perubahan lingkungan tersebut, Rina kini lebih sering membeli kipas angin dan baju berbahan tipis. Faktor yang memengaruhi perubahan kebutuhannya adalah...", 
+      opts:["Adat istiadat","Lingkungan tempat tinggal","Status sosial","Tingkat pendidikan"], ans:1, 
+      exp:"Perubahan lingkungan tempat tinggal (dari sejuk ke panas) secara langsung mengubah kebutuhan Rina. Di iklim panas, ia membutuhkan alat pendingin dan pakaian yang lebih tipis.",
+      media:`<div style="font-size:13px; color:#475569; text-align:left;"><b>Faktor Kebutuhan:</b><br>- Lingkungan Alam (Iklim, Cuaca)<br>- Lingkungan Sosial (Adat, Status)<br>- Agama<br>- Pendidikan</div>`},
+    {tag:"Adat Istiadat", 
+      q:"Masyarakat di Bali sangat membutuhkan kain kamen dan sesajen untuk upacara keagamaan. Hal ini menunjukkan bahwa perbedaan kebutuhan masyarakat dipengaruhi oleh faktor...", 
+      opts:["Lingkungan alam","Perkembangan zaman","Adat istiadat dan agama","Pendapatan keluarga"], ans:2, 
+      exp:"Kain kamen dan sesajen dibutuhkan karena adanya tuntutan upacara adat dan keagamaan di Bali. Ini adalah pengaruh langsung dari adat istiadat dan agama terhadap kebutuhan.",
+      media:`<div style="font-size:13px; color:#475569; text-align:left;">Adat istiadat menciptakan kebutuhan khusus di daerah tertentu (misal: Pakaian adat saat pernikahan).</div>`},
+    {tag:"Kebutuhan Kolektif", 
+      q:"Kebutuhan yang pemenuhannya dilakukan bersama-sama dan dinikmati oleh banyak orang disebut kebutuhan...", 
+      opts:["Individu","Kolektif (Kelompok)","Sekunder","Jasmani"], ans:1, 
+      exp:"Kebutuhan kolektif adalah kebutuhan bersama/kelompok. Contoh: jalan raya, jembatan, rumah sakit umum, dan sekolah. Berbeda dengan kebutuhan individu (misal: baju pribadi).",
+      media:`<div style="font-size:13px; color:#475569; text-align:left;"><b>Kolektif:</b> Jalan Raya, Taman Kota, Lampu Lalu Lintas.<br><b>Individu:</b> Sikat gigi, HP pribadi, Buku tulis.</div>`},
+    {tag:"Barang Setengah Jadi", 
+      q:"Dalam proses produksi, barang setengah jadi adalah barang yang...", 
+      opts:["Siap dikonsumsi langsung","Telah melalui pengolahan tetapi belum siap digunakan untuk konsumsi akhir","Belum diolah sama sekali","Tidak memiliki nilai guna"], ans:1, 
+      exp:"Barang setengah jadi adalah bahan mentah yang sudah diolah di pabrik, tetapi belum menjadi produk siap pakai. Contoh: benang (bahan baku kain), kulit (bahan baku sepatu), kayu papan.",
+      media:`<div style="font-size:13px; color:#475569; text-align:left;">Bahan Mentah (Kapas) ➔ <b>Setengah Jadi (Benang)</b> ➔ Barang Jadi (Kain/Baju).</div>`},
+    {tag:"Jaminan Kredit", 
+      q:"Salah satu contoh barang bergerak yang dapat digunakan sebagai jaminan untuk mendapatkan kredit di bank adalah...", 
+      opts:["Tanah","Rumah","Kendaraan bermotor (BPKB)","Gedung pabrik"], ans:2, 
+      exp:"Barang bergerak adalah barang yang dapat dipindahkan. BPKB kendaraan bermotor sering dijadikan jaminan (fidusia). Tanah, rumah, dan gedung adalah barang tidak bergerak.",
+      media:`<div style="font-size:13px; color:#475569; text-align:left;"><b>Barang Bergerak:</b> Kendaraan, Perhiasan, Mesin.<br><b>Barang Tidak Bergerak:</b> Tanah, Rumah, Ruko.</div>`},
+    {tag:"Tabungan", 
+      q:"Peran tabungan dalam penyediaan modal kegiatan ekonomi adalah...", 
+      opts:["Menambah utang negara","Sebagai sumber dana bagi bank untuk disalurkan sebagai kredit modal usaha","Mengurangi jumlah uang beredar selamanya","Menghambat investasi"], ans:1, 
+      exp:"Uang yang ditabung di bank tidak hanya disimpan. Bank menyalurkan dana tersebut (kredit) kepada pengusaha yang membutuhkan modal. Jadi tabungan mendorong pertumbuhan ekonomi.",
+      media:`<div style="font-size:13px; color:#475569; text-align:left;">Masyarakat Menabung ➔ Bank ➔ Menyalurkan Kredit ➔ Pengusaha Berproduksi ➔ Ekonomi Berjalan.</div>`},
+    {tag:"Pendapatan", 
+      q:"Pengertian pendapatan (income) dalam ilmu ekonomi adalah...", 
+      opts:["Jumlah uang yang dikeluarkan untuk konsumsi","Hasil berupa uang yang diterima seseorang atau rumah tangga dari balas jasa faktor produksi","Pajak yang dibayarkan ke negara","Jumlah barang yang diproduksi"], ans:1, 
+      exp:"Pendapatan adalah total penerimaan (berupa uang) yang diterima rumah tangga dari penyerahan faktor produksi (berupa upah, sewa, bunga, atau profit).",
+      media:`<div style="font-size:13px; color:#475569; text-align:left;">Pendapatan = Upah Kerja + Sewa Tanah + Bunga Modal + Laba Usaha.</div>`},
+    {tag:"Angkatan Kerja", 
+      q:"Jumlah penduduk usia kerja di suatu negara 1.000.000 jiwa. Sebanyak 300.000 jiwa adalah pelajar/mahasiswa dan ibu rumah tangga. Berapakah jumlah angkatan kerjanya?", 
+      opts:["1.000.000 jiwa","700.000 jiwa","300.000 jiwa","1.300.000 jiwa"], ans:1, 
+      exp:"Angkatan kerja = Penduduk Usia Kerja - Bukan Angkatan Kerja (sekolah, IRT, disabilitas). Jadi, 1.000.000 - 300.000 = 700.000 jiwa.",
+      media:`<div class="formula">Angkatan Kerja = Usia Kerja - Bukan Angkatan Kerja</div>`},
+    {tag:"Bukan Angkatan Kerja", 
+      q:"Berikut ini yang termasuk kelompok bukan angkatan kerja adalah...", 
+      opts:["Pekerja pabrik","Pelajar, mahasiswa, dan ibu rumah tangga","Petani yang sedang menggarap sawah","Guru yang sedang mengajar"], ans:1, 
+      exp:"Bukan angkatan kerja adalah penduduk usia kerja yang tidak bekerja dan tidak sedang mencari pekerjaan. Contoh utamanya: Pelajar/mahasiswa, Ibu Rumah Tangga (IRT), dan penyandang disabilitas.",
+      media:`<div style="font-size:13px; color:#475569; text-align:left;"><b>Angkatan Kerja:</b> Bekerja + Mencari Kerja (Pengangguran).<br><b>Bukan Angkatan Kerja:</b> Sekolah, IRT, Pensiunan.</div>`},
+    {tag:"Jenis Tenaga Kerja", 
+      q:"Dokter, guru besar, dan insinyur termasuk dalam klasifikasi tenaga kerja...", 
+      opts:["Tenaga kerja tidak terdidik","Tenaga kerja terlatih","Tenaga kerja terdidik","Tenaga kerja jasmani"], ans:2, 
+      exp:"Tenaga kerja terdidik adalah tenaga kerja yang memerlukan pendidikan formal tinggi (menempuh jenjang S1, S2, S3). Contoh: Dokter, Dosen, Pengacara.",
+      media:`<table><tr><th>Klasifikasi</th><th>Pendidikan/Keahlian</th><th>Contoh</th></tr><tr><td>Terdidik</td><td>Pendidikan formal tinggi</td><td>Dokter, Guru</td></tr><tr><td>Terlatih</td><td>Kursus/Pelatihan khusus</td><td>Montir, Penjahit</td></tr><tr><td>Tidak Terdidik</td><td>Tanpa pendidikan/pelatihan khusus</td><td>Kuli bangunan</td></tr></table>`},
+    {tag:"Pengangguran", 
+      q:"Sebuah sawah kecil di desa dikerjakan oleh 5 orang sekaligus, padahal sawah itu cukup dikerjakan oleh 2 orang. Kondisi ini menunjukkan adanya pengangguran...", 
+      opts:["Terbuka","Terselubung","Musiman","Struktural"], ans:1, 
+      exp:"Pengangguran terselubung (disguised unemployment) terjadi ketika jumlah pekerja melebihi kebutuhan. Mereka tetap bekerja, tetapi produktivitasnya sangat rendah karena kelebihan tenaga.",
+      media:`<div style="font-size:13px; color:#475569; text-align:left;"><b>Terselubung:</b> Bekerja, tapi tidak optimal (kelebihan tenaga).<br><b>Terbuka:</b> Benar-benar tidak punya pekerjaan.<br><b>Musiman:</b> Kerja hanya di musim tertentu (petani).</div>`},
+    {tag:"Dampak Pengangguran", 
+      q:"Meningkatnya angka pengangguran akan berdampak langsung pada...", 
+      opts:["Meningkatnya daya beli masyarakat","Turunnya angka kemiskinan","Turunnya daya beli dan meningkatnya kriminalitas","Meningkatnya penerimaan pajak negara"], ans:2, 
+      exp:"Pengangguran berarti tidak ada pendapatan. Jika pendapatan tidak ada, daya beli masyarakat turun. Kemiskinan meningkat, yang seringkali memicu tindak kriminalitas.",
+      media:`<div style="font-size:13px; color:#475569; text-align:left;">Tidak Bekerja ➔ Tidak Ada Pendapatan ➔ Daya Beli Turun ➔ Kemiskinan ➔ Kriminalitas.</div>`},
+    {tag:"Pasar Modal", 
+      q:"Pernyataan yang tepat mengenai pengertian saham di pasar modal adalah...", 
+      opts:["Pinjaman jangka panjang dari masyarakat ke perusahaan","Surat berharga yang menunjukkan kepemilikan modal seseorang terhadap suatu perusahaan","Bukti pembayaran pajak","Surat utang negara"], ans:1, 
+      exp:"Saham (stock) adalah surat berharga sebagai bukti kepemilikan (penyertaan modal) seseorang terhadap sebuah perusahaan. Jika perusahaan untung, pemegang saham mendapat dividen.",
+      media:`<div style="font-size:13px; color:#475569; text-align:left;"><b>Saham:</b> Bukti Kepemilikan.<br><b>Obligasi:</b> Bukti Utang/Pinjaman.</div>`},
+    {tag:"Lembaga Perbankan", 
+      q:"Berikut ini yang merupakan Bank Umum milik swasta (bukan BUMN) adalah...", 
+      opts:["Bank Rakyat Indonesia (BRI)","Bank Negara Indonesia (BNI)","Bank Central Asia (BCA)","Bank Mandiri"], ans:2, 
+      exp:"BCA adalah bank swasta nasional. BRI, BNI, dan Mandiri adalah Bank BUMN (Badan Usaha Milik Negara).",
+      media:`<div style="font-size:13px; color:#475569; text-align:left;"><b>BUMN:</b> BRI, BNI, Mandiri, BTN.<br><b>Swasta:</b> BCA, CIMB Niaga, Danamon, Panin.</div>`},
+    {tag:"Skala Prioritas", 
+      q:"Andi memiliki uang Rp100.000. Ia ingin membeli buku pelajaran (Rp50.000), makan siang (Rp20.000), dan kuota internet (Rp30.000). Namun harga buku naik menjadi Rp70.000. Tindakan skala prioritas yang tepat adalah...", 
+      opts:["Tetap membeli semua dengan berutang","Mendahulukan makan siang dan kuota, menunda buku","Membatalkan semua pembelian","Hanya membeli buku"], ans:1, 
+      exp:"Skala prioritas menyusun kebutuhan berdasarkan kepentingan. Makan (primer) dan kuota (penting untuk belajar) didahulukan. Buku bisa ditunda atau dicari yang lebih murah.",
+      media:`<div style="font-size:13px; color:#475569; text-align:left;">Prinsip Skala Prioritas: Dahulukan yang <b>Butuh</b>, tunda yang <b>Ingin</b>.</div>`},
+    {tag:"Kebutuhan Sifat", 
+      q:"Pak Budi berolahraga setiap pagi agar tubuhnya sehat, dan ia juga rajin beribadah agar hatinya tenang. Hal ini menunjukkan pemenuhan kebutuhan...", 
+      opts:["Jasmani dan Rohani","Primer dan Sekunder","Individu dan Sosial","Sekarang dan Masa Depan"], ans:0, 
+      exp:"Olahraga adalah kebutuhan jasmani (fisik). Beribadah adalah kebutuhan rohani (spiritual/jiwa). Keduanya saling melengkapi untuk keseimbangan hidup.",
+      media:`<div style="font-size:13px; color:#475569; text-align:left;"><b>Jasmani:</b> Makan, Olahraga, Tidur.<br><b>Rohani:</b> Ibadah, Baca buku, Hiburan.</div>`},
+    {tag:"Kebutuhan vs Keinginan", 
+      q:"Jika seseorang lebih mendahulukan keinginan (seperti membeli barang mewah) daripada kebutuhan pokoknya, dampak yang akan terjadi adalah...", 
+      opts:["Hidupnya menjadi lebih sejahtera","Kebutuhan pokoknya akan terbengkalai dan berisiko terjerat utang","Mendapat pujian dari masyarakat","Pendapatannya akan meningkat pesat"], ans:1, 
+      exp:"Mendahulukan keinginan tanpa menghiraukan kebutuhan dasar adalah pola hidup konsumtif. Hal ini menyebabkan kebutuhan pokok tidak terpenuhi dan berisiko berutang demi gaya hidup.",
+      media:`<div style="font-size:13px; color:#475569; text-align:left;"><b>Kebutuhan:</b> Wajib dipenuhi (Makan).<br><b>Keinginan:</b> Bisa ditunda (Makan di restoran mahal).</div>`},
+    {tag:"Balas Jasa", 
+      q:"Pak Ahmad memiliki sebidang tanah yang disewakan kepada perusahaan untuk mendirikan pabrik. Balas jasa yang diterima Pak Ahmad berupa...", 
+      opts:["Upah/Gaji","Sewa (Rent)","Bunga (Interest)","Laba (Profit)"], ans:1, 
+      exp:"Balas jasa untuk faktor produksi 'Tanah' adalah Sewa. Upah untuk Tenaga Kerja, Bunga untuk Modal, dan Laba/Profit untuk Kewirausahaan (Skill).",
+      media:`<table><tr><th>Faktor Produksi</th><th>Balas Jasa</th></tr><tr><td>Alam (Tanah)</td><td><b>Sewa (Rent)</b></td></tr><tr><td>Tenaga Kerja</td><td>Upah/Gaji (Wage)</td></tr><tr><td>Modal</td><td>Bunga (Interest)</td></tr><tr><td>Kewirausahaan</td><td>Laba (Profit)</td></tr></table>`},
+    {tag:"Lembaga Distribusi", 
+      q:"Toko kelontong, warung sembako, dan minimarket termasuk dalam lembaga distribusi yang disebut...", 
+      opts:["Agen","Pedagang besar (Grosir)","Pedagang eceran (Retailer)","Koperasi produsen"], ans:2, 
+      exp:"Pedagang eceran (retailer) adalah pihak yang menyalurkan barang langsung ke konsumen akhir dalam jumlah kecil (satuan). Contoh: Warung, Minimarket, Toko kelontong.",
+      media:`<div style="font-size:13px; color:#475569; text-align:left;">Produsen ➔ Agen ➔ Grosir ➔ <b>Pengecer (Warung)</b> ➔ Konsumen.</div>`},
+    {tag:"Tujuan Produksi", 
+      q:"Berikut ini yang BUKAN merupakan tujuan dari kegiatan produksi adalah...", 
+      opts:["Menghasilkan barang dan jasa untuk memenuhi kebutuhan konsumen","Mendapatkan keuntungan (laba)","Meningkatkan kesejahteraan pemilik faktor produksi","Mendapatkan kerugian sebesar-besarnya"], ans:3, 
+      exp:"Tujuan produksi adalah menghasilkan barang/jasa, mencari laba, dan meningkatkan kesejahteraan. Mendapatkan kerugian jelas bukan tujuan produksi.",
+      media:`<div style="font-size:13px; color:#475569; text-align:left;"><b>Tujuan Produksi:</b> Memenuhi kebutuhan, Mencari laba, Menjaga kelangsungan usaha, Meningkatkan mutu.</div>`},
+    {tag:"Faktor Produksi", 
+      q:"Empat faktor produksi utama dalam kegiatan ekonomi adalah...", 
+      opts:["Uang, Emas, Perak, Tanah","Sumber Daya Alam, Tenaga Kerja, Modal, dan Kewirausahaan","Pabrik, Mesin, Bahan Baku, Pekerja","Konsumsi, Produksi, Distribusi, Investasi"], ans:1, 
+      exp:"Ilmu ekonomi menetapkan 4 faktor produksi: 1) Sumber Daya Alam (SDA), 2) Tenaga Kerja (SDM), 3) Modal, 4) Kewirausahaan (Skill/Entrepreneurship).",
+      media:`<div style="font-size:13px; color:#475569; text-align:left;"><b>4 Faktor Produksi:</b><br>1. Alam (Tanah)<br>2. Tenaga Kerja (Manusia)<br>3. Modal (Uang, Mesin)<br>4. Kewirausahaan (Skill)</div>`},
+    {tag:"Konsumsi", 
+      q:"Kegiatan menghabiskan atau mengurangi nilai guna suatu barang dan jasa untuk memenuhi kebutuhan disebut...", 
+      opts:["Produksi","Distribusi","Konsumsi","Investasi"], ans:2, 
+      exp:"Konsumsi adalah kegiatan menghabiskan nilai guna barang/jasa. Contoh: Makan nasi, memakai baju, menonton film di bioskop.",
+      media:`<div style="font-size:13px; color:#475569; text-align:left;"><b>Produksi:</b> Membuat/Menambah nilai guna.<br><b>Konsumsi:</b> Menghabiskan nilai guna.</div>`},
+    {tag:"Peran Pemerintah", 
+      q:"Pemerintah menetapkan kebijakan upah minimum regional (UMR) dan peraturan perpajakan. Dalam hal ini, pemerintah berperan sebagai...", 
+      opts:["Produsen","Konsumen","Regulator","Investor"], ans:2, 
+      exp:"Sebagai Regulator, pemerintah bertugas membuat aturan, kebijakan, dan regulasi untuk mengatur jalannya perekonomian agar adil dan stabil.",
+      media:`<div style="font-size:13px; color:#475569; text-align:left;"><b>Regulator:</b> Membuat aturan (Pajak, UMR).<br><b>Produsen:</b> BUMN (PT KAI, PLN).<br><b>Konsumen:</b> Membeli alat tulis untuk sekolah.</div>`},
+    {tag:"Peran RTK", 
+      q:"Rumah Tangga Keluarga (RTK) berperan sebagai pengguna barang dan jasa yang dihasilkan oleh perusahaan. Dalam hal ini RTK berperan sebagai...", 
+      opts:["Produsen","Distributor","Konsumen","Regulator"], ans:2, 
+      exp:"RTK bertindak sebagai konsumen ketika membeli dan menggunakan barang/jasa. RTK juga berperan sebagai pemilik faktor produksi (tenaga kerja).",
+      media:`<div style="font-size:13px; color:#475569; text-align:left;">RTK = Konsumen (Membeli barang) + Pemilik Faktor Produksi (Bekerja).</div>`},
+    {tag:"CSR", 
+      q:"Perusahaan yang menjalankan program Corporate Social Responsibility (CSR) dengan baik akan mendapat dukungan dari masyarakat sekitar. Hal ini penting karena...", 
+      opts:["Masyarakat akan membeli semua produk dengan harga mahal","Menciptakan citra positif dan menjamin keberlangsungan usaha perusahaan","Perusahaan terhindar dari kewajiban membayar pajak","Masyarakat wajib bekerja di perusahaan tersebut"], ans:1, 
+      exp:"CSR (Tanggung Jawab Sosial Perusahaan) membangun hubungan harmonis dengan masyarakat. Citra positif menurunkan risiko konflik sosial dan menjamin operasional perusahaan berkelanjutan.",
+      media:`<div style="font-size:13px; color:#475569; text-align:left;">Perusahaan Peduli Lingkungan ➔ Masyarakat Senang ➔ Citra Baik ➔ Usaha Lancar.</div>`},
+    {tag:"Perluasan Produksi", 
+      q:"Sebuah home industry kue kering menambah 2 unit oven dan 5 orang karyawan baru untuk meningkatkan jumlah produksinya. Strategi ini disebut...", 
+      opts:["Intensifikasi","Ekstensifikasi","Diversifikasi","Spesialisasi"], ans:1, 
+      exp:"Ekstensifikasi adalah perluasan produksi dengan cara menambah faktor produksi (menambah lahan, mesin, atau tenaga kerja).",
+      media:`<table><tr><th>Strategi</th><th>Cara</th></tr><tr><td>Intensifikasi</td><td>Meningkatkan efisiensi (tanpa nambah alat).</td></tr><tr><td><b>Ekstensifikasi</b></td><td>Menambah jumlah faktor produksi (alat/tenaga).</td></tr><tr><td>Diversifikasi</td><td>Menambah variasi produk baru.</td></tr></table>`},
+    {tag:"Pengembangan Usaha", 
+      q:"Pabrik tahu yang sebelumnya hanya memproduksi tahu putih, kini mulai memproduksi tahu goreng, susu kedelai, dan kecap. Strategi ini disebut...", 
+      opts:["Ekstensifikasi","Diversifikasi","Intensifikasi","Rasionalisasi"], ans:1, 
+      exp:"Diversifikasi adalah strategi memperluas usaha dengan menambah jenis/variasi produk baru agar tidak bergantung pada satu produk saja.",
+      media:`<div style="font-size:13px; color:#475569; text-align:left;"><b>Diversifikasi:</b> Aneka Produk (Tahu ➔ Susu Kedelai ➔ Kecap).</div>`},
+    {tag:"Peran Pemerintah", 
+      q:"Pemerintah membangun jalan tol, jembatan, dan fasilitas kesehatan umum. Peran pemerintah dalam hal ini adalah...", 
+      opts:["Sebagai pengatur pajak","Menyediakan barang publik (Public Goods) dan pemerataan pembangunan","Mencari keuntungan sebesar-besarnya","Menjual barang ke luar negeri"], ans:1, 
+      exp:"Pemerintah menyediakan barang publik (jalan, jembatan, fasilitas umum) yang tidak mungkin disediakan secara efisien oleh swasta, demi kesejahteraan rakyat.",
+      media:`<div style="font-size:13px; color:#475569; text-align:left;"><b>Barang Publik:</b> Jalan Raya, Taman Kota, Lampu Lalu Lintas, Air Bersih.</div>`},
+    {tag:"Hilirisasi", 
+      q:"Kebijakan hilirisasi (pengolahan bahan mentah menjadi barang jadi di dalam negeri) membawa dampak positif bagi perekonomian, yaitu...", 
+      opts:["Menurunkan nilai tambah barang","Meningkatkan nilai tambah komoditas dan membuka lapangan kerja","Mengurangi pendapatan negara","Membuat Indonesia bergantung pada impor"], ans:1, 
+      exp:"Hilirisasi (misal: nikel diolah jadi baterai) memberikan nilai tambah (value added) yang jauh lebih tinggi dibanding menjual bahan mentah, sekaligus menciptakan banyak lapangan kerja pabrik.",
+      media:`<div style="font-size:13px; color:#475569; text-align:left;">Bahan Mentah (Nikel) ➔ <b>Hilirisasi</b> ➔ Barang Jadi (Baterai EV) ➔ Nilai Jual Naik 10x Lipat!</div>`},
+    {tag:"Kurva Permintaan", 
+      q:"Kurva permintaan memiliki kemiringan (slope) dari kiri atas ke kanan bawah. Hal ini menunjukkan bahwa...", 
+      opts:["Harga naik, permintaan naik","Harga naik, permintaan turun","Harga turun, permintaan turun","Harga dan permintaan tidak berhubungan"], ans:1, 
+      exp:"Hukum permintaan: Jika harga suatu barang naik, jumlah barang yang diminta akan turun (ceteris paribus). Sebaliknya, jika harga turun, permintaan naik.",
+      media:`
+        <svg width="200" height="120" viewBox="0 0 200 120">
+          <line x1="30" y1="10" x2="30" y2="100" stroke="#333" stroke-width="2"/>
+          <line x1="30" y1="100" x2="180" y2="100" stroke="#333" stroke-width="2"/>
+          <line x1="40" y1="20" x2="160" y2="90" stroke="#dc2626" stroke-width="3"/>
+          <text x="170" y="105" font-size="10">Q (Jumlah)</text>
+          <text x="5" y="15" font-size="10">P (Harga)</text>
+          <text x="80" y="60" font-size="10" fill="#dc2626" font-weight="bold">Kurva D</text>
+        </svg>
+      `},
+    {tag:"Kurva Penawaran", 
+      q:"Jika terjadi peningkatan teknologi produksi yang membuat proses produksi lebih cepat dan murah, maka kurva penawaran akan...", 
+      opts:["Bergerak ke kiri atas","Bergerak ke kanan bawah (bertambah)","Tetap tidak berubah","Berbalik arah"], ans:1, 
+      exp:"Teknologi yang lebih baik menurunkan biaya produksi dan meningkatkan jumlah barang yang bisa diproduksi. Akibatnya, penawaran bertambah dan kurva penawaran bergeser ke kanan.",
+      media:`
+        <div style="display:flex; justify-content:center; gap:20px;">
+          <svg width="150" height="100" viewBox="0 0 150 100">
+            <line x1="20" y1="10" x2="20" y2="90" stroke="#333" stroke-width="2"/>
+            <line x1="20" y1="90" x2="140" y2="90" stroke="#333" stroke-width="2"/>
+            <line x1="30" y1="80" x2="120" y2="20" stroke="#2563eb" stroke-width="2"/>
+            <text x="70" y="50" font-size="9" fill="#2563eb">S1</text>
+          </svg>
+          <svg width="150" height="100" viewBox="0 0 150 100">
+            <line x1="20" y1="10" x2="20" y2="90" stroke="#333" stroke-width="2"/>
+            <line x1="20" y1="90" x2="140" y2="90" stroke="#333" stroke-width="2"/>
+            <line x1="30" y1="80" x2="120" y2="20" stroke="#2563eb" stroke-width="2" stroke-dasharray="4"/>
+            <line x1="60" y1="80" x2="130" y2="30" stroke="#16a34a" stroke-width="3"/>
+            <text x="70" y="50" font-size="9" fill="#2563eb">S1</text>
+            <text x="100" y="70" font-size="9" fill="#16a34a">S2 (Teknologi Naik)</text>
+          </svg>
+        </div>
+      `},
+    {tag:"Pergeseran Permintaan", 
+      q:"Harga teh manis di kantin naik drastis. Akibatnya, banyak siswa yang beralih membeli kopi atau air mineral. Faktor yang memengaruhi pergeseran permintaan ini adalah...", 
+      opts:["Harga barang itu sendiri","Harga barang substitusi (pengganti)","Selera konsumen","Pendapatan konsumen"], ans:1, 
+      exp:"Teh dan kopi/air mineral adalah barang substitusi (saling menggantikan). Jika harga teh naik, permintaan terhadap barang penggantinya (kopi/air) akan meningkat.",
+      media:`<div style="font-size:13px; color:#475569; text-align:left;"><b>Substitusi:</b> Teh ➔ Kopi. (Harga Teh Naik, Permintaan Kopi Naik).<br><b>Komplementer:</b> Kopi ➔ Gula. (Harga Kopi Naik, Permintaan Gula Turun).</div>`},
+    {tag:"Pergeseran Penawaran", 
+      q:"Berikut ini yang akan menyebabkan kurva penawaran bergeser ke kiri (penawaran berkurang) adalah...", 
+      opts:["Penurunan harga bahan baku","Peningkatan biaya produksi dan pajak","Kemajuan teknologi produksi","Bertambahnya jumlah produsen"], ans:1, 
+      exp:"Jika biaya produksi (bahan baku, upah) atau pajak naik, produsen akan mengurangi jumlah produksinya karena keuntungan menipis. Kurva penawaran bergeser ke kiri.",
+      media:`<div style="font-size:13px; color:#475569; text-align:left;">Biaya Naik ➔ Untung Turun ➔ Produsen Kurangi Produksi ➔ Penawaran Turun (Geser Kiri).</div>`},
+    {tag:"Keseimbangan Pasar", 
+      q:"Perhatikan tabel harga berikut! Pada harga Rp10.000, jumlah barang yang diminta 500 unit, sedangkan yang ditawarkan 200 unit. Kondisi ini menunjukkan adanya...", 
+      opts:["Keseimbangan pasar","Surplus penawaran","Surplus permintaan (Kelebihan Permintaan / Shortage)","Penurunan harga"], ans:2, 
+      exp:"Surplus permintaan terjadi ketika Jumlah Diminta (500) > Jumlah Ditawarkan (200). Artinya, konsumen ingin membeli lebih banyak daripada barang yang tersedia, sehingga harga akan cenderung naik.",
+      media:`<div class="formula">Permintaan > Penawaran = Surplus Permintaan (Harga Naik)</div>`},
+    {tag:"Jenis Permintaan", 
+      q:"Pak Joko ingin membeli mobil seharga Rp300 juta. Namun, ia hanya memiliki uang Rp50 juta dan tidak bisa mendapatkan pinjaman. Dalam ilmu ekonomi, keinginan Pak Joko ini disebut...", 
+      opts:["Permintaan efektif","Permintaan absolut","Permintaan potensial","Permintaan pasar"], ans:1, 
+      exp:"Permintaan absolut adalah keinginan terhadap suatu barang yang tidak disertai dengan kemampuan daya beli. Pak Joko ingin mobil, tapi tidak mampu membelinya.",
+      media:`<table><tr><th>Jenis Permintaan</th><th>Ciri</th></tr><tr><td>Absolut</td><td>Hanya keinginan, <b>tidak</b> punya uang.</td></tr><tr><td>Efektif</td><td>Ada keinginan + <b>punya uang</b>.</td></tr><tr><td>Potensial</td><td>Ada keinginan + uang (belum membeli).</td></tr></table>`},
+    {tag:"Pendapatan Nasional", 
+      q:"Disposable income adalah pendapatan yang siap dibelanjakan untuk konsumsi. Pendapatan ini diperoleh dari...", 
+      opts:["Pendapatan nasional bruto ditambah subsidi","Pendapatan perorangan dikurangi pajak langsung (pajak penghasilan)","Pendapatan perusahaan sebelum dipotong pajak","Gaji karyawan sebelum dipotong asuransi"], ans:1, 
+      exp:"Disposable Income (Pendapatan Siap Pakai) = Personal Income - Pajak Langsung. Ini adalah uang bersih yang benar-benar diterima dan bebas digunakan oleh rumah tangga.",
+      media:`<div class="formula">Disposable Income = Pendapatan - Pajak Langsung</div>`},
+    {tag:"Metode Pengeluaran", 
+      q:"Dalam perhitungan pendapatan nasional dengan metode pengeluaran, komponen yang dihitung adalah...", 
+      opts:["Sewa, upah, bunga, laba","Konsumsi, investasi, pengeluaran pemerintah, dan ekspor neto","Nilai tambah setiap sektor produksi","Jumlah uang yang beredar di masyarakat"], ans:1, 
+      exp:"Metode pengeluaran menjumlahkan seluruh pengeluaran pelaku ekonomi: Rumah Tangga (Konsumsi), Perusahaan (Investasi), Pemerintah (G), dan Luar Negeri (Ekspor - Impor).",
+      media:`<div class="formula">Y = C + I + G + (X - M)</div>`},
+    {tag:"PDB / GDP", 
+      q:"Produk Domestik Bruto (PDB) atau Gross Domestic Product (GDP) menghitung seluruh barang dan jasa yang dihasilkan oleh...", 
+      opts:["Warga negara Indonesia di mana pun berada","Seluruh faktor produksi di dalam wilayah suatu negara dalam periode tertentu","Hanya penduduk yang bekerja di sektor pertanian","Pemerintah pusat dan daerah saja"], ans:1, 
+      exp:"PDB (GDP) menghitung produksi berdasarkan batas wilayah geografis (domestik). Selama produksinya berada di Indonesia, itu masuk PDB Indonesia, meskipun pemiliknya orang asing.",
+      media:`<div style="font-size:13px; color:#475569; text-align:left;"><b>PDB (Wilayah):</b> Produksi di Indonesia.<br><b>PNB (Kewarganegaraan):</b> Produksi warga Indonesia (di mana pun).</div>`},
+    {tag:"Pendekatan Pendapatan", 
+      q:"Pendekatan pendapatan dalam menghitung pendapatan nasional dilakukan dengan cara menjumlahkan...", 
+      opts:["Nilai barang dan jasa akhir","Seluruh pengeluaran konsumen","Balas jasa faktor produksi (sewa, upah, bunga, laba)","Nilai tambah dari setiap sektor"], ans:2, 
+      exp:"Pendekatan pendapatan (Income Approach) menjumlahkan seluruh pendapatan (balas jasa) yang diterima pemilik faktor produksi: Sewa (rent), Upah (wage), Bunga (interest), dan Laba (profit).",
+      media:`<div class="formula">Y = Rent + Wage + Interest + Profit</div>`},
+    {tag:"Pajak", 
+      q:"Pajak adalah salah satu sumber penerimaan negara. Pengertian pajak adalah...", 
+      opts:["Iuran wajib rakyat kepada negara yang dapat dipaksakan dan tidak mendapat balas jasa langsung","Sumbangan sukarela dari masyarakat untuk korban bencana","Pinjaman dari luar negeri yang harus dikembalikan","Retribusi yang dibayar saat masuk tempat wisata"], ans:0, 
+      exp:"Pajak bersifat wajib, diatur undang-undang, dan tidak ada imbalan jasa secara langsung (misal: kita bayar pajak motor, tidak langsung mendapat bensin gratis).",
+      media:`<div style="font-size:13px; color:#475569; text-align:left;"><b>Pajak:</b> Wajib, tanpa imbalan langsung.<br><b>Retribusi:</b> Wajib, ada imbalan langsung (bayar parkir, dapat tempat).</div>`},
+    {tag:"Tujuan Pajak", 
+      q:"Pemerintah menggunakan dana pajak untuk membiayai program Bantuan Sosial (Bansos), membangun sekolah, dan puskesmas. Hal ini menunjukkan fungsi pajak sebagai...", 
+      opts:["Alat pemaksaan kehendak","Alat pemerataan pendapatan (Redistribusi) dan pembangunan","Sumber dana pribadi pejabat","Alat penghambat ekonomi"], ans:1, 
+      exp:"Pajak berfungsi sebagai alat redistribusi (menarik dana dari yang mampu untuk membantu yang tidak mampu) dan membiayai fasilitas publik untuk kesejahteraan rakyat.",
+      media:`<div style="font-size:13px; color:#475569; text-align:left;">Pajak dari Masyarakat Mampu ➔ APBN ➔ Bansos, Sekolah, Puskesmas (untuk Rakyat).</div>`},
+    {tag:"Redistribusi", 
+      q:"Pemberian subsidi pupuk kepada para petani oleh pemerintah merupakan bentuk redistribusi pendapatan secara...", 
+      opts:["Horizontal","Vertikal","Lingkaran","Involunter"], ans:1, 
+      exp:"Redistribusi vertikal adalah transfer uang dari kelompok masyarakat mampu (pembayar pajak) ke kelompok masyarakat kurang mampu (petani), dengan tujuan mengurangi kesenjangan.",
+      media:`<table><tr><th>Redistribusi</th><th>Pengertian</th><th>Contoh</th></tr><tr><td>Vertikal</td><td>Dari Kaya ke Miskin</td><td>Subsidi pupuk, Bansos, Pajak.</td></tr><tr><td>Horizontal</td><td>Antar kelompok setara</td><td>Iuran warga untuk korban bencana.</td></tr></table>`},
+    {tag:"Redistribusi", 
+      q:"Warga RT 01 mengumpulkan iuran sukarela untuk membantu tetangganya yang sedang tertimpa musibah kebakaran. Contoh ini termasuk redistribusi pendapatan secara...", 
+      opts:["Vertikal","Horizontal","Diagonal","Vertikal dan Horizontal"], ans:1, 
+      exp:"Redistribusi horizontal adalah transfer pendapatan antar kelompok yang memiliki kedudukan setara (antar warga). Tidak ada hierarki kaya-miskin, melainkan rasa solidaritas.",
+      media:`<div style="font-size:13px; color:#475569; text-align:left;"><b>Horizontal:</b> Saling bantu antar teman/warga (Setara).</div>`},
+    {tag:"Ketimpangan", 
+      q:"Meskipun pendapatan nasional suatu negara terus meningkat, kesejahteraan masyarakatnya belum merata. Faktor utama penyebab kondisi ini adalah...", 
+      opts:["Seluruh rakyat malas bekerja","Pembangunan yang tidak merata dan distribusi pendapatan yang timpang","Pendapatan nasional terlalu kecil","Tidak adanya pajak"], ans:1, 
+      exp:"Peningkatan pendapatan nasional tidak otomatis merata. Jika pembangunan hanya terpusat di kota atau hanya dinikmati sekelompok orang, akan terjadi ketimpangan (Gini Ratio tinggi).",
+      media:`<div style="font-size:13px; color:#475569; text-align:left;">Pendapatan Nasional Naik ≠ Rakyat Merata. Dibutuhkan distribusi (pemerataan) yang adil.</div>`},
+    {tag:"Program Redistribusi", 
+      q:"Berikut ini yang merupakan program pemerintah untuk membantu pemenuhan kebutuhan dasar masyarakat kurang mampu adalah...", 
+      opts:["Program Indonesia Pintar (PIP) dan Bantuan Pangan Non Tunai (BPNT)","Pajak Pertambahan Nilai (PPN)","Pembangunan jalan tol swasta","Kredit mobil mewah"], ans:0, 
+      exp:"PIP (bantuan pendidikan) dan BPNT (bantuan pangan) adalah program redistribusi langsung untuk memenuhi kebutuhan dasar (pendidikan dan pangan) masyarakat miskin.",
+      media:`<div style="font-size:13px; color:#475569; text-align:left;"><b>Program Bantuan:</b> PIP (Sekolah), BPNT (Sembako), PKH (Keluarga Harapan).</div>`},
+    {tag:"Pendapatan Per Kapita", 
+      q:"Cara menghitung pendapatan per kapita suatu negara adalah...", 
+      opts:["Pendapatan Nasional x Jumlah Penduduk","Pendapatan Nasional / Jumlah Penduduk","Jumlah Penduduk / Pendapatan Nasional","Pendapatan Nasional + Jumlah Penduduk"], ans:1, 
+      exp:"Pendapatan per kapita (Per Capita Income) adalah rata-rata pendapatan penduduk. Dihitung dengan membagi total Pendapatan Nasional (PDB) dengan jumlah penduduk.",
+      media:`<div class="formula">Pendapatan Per Kapita = PDB / Jumlah Penduduk</div>`},
+    {tag:"Perbandingan Per Kapita", 
+      q:"Negara A memiliki PDB Rp1.000 Triliun dengan penduduk 100 juta. Negara B memiliki PDB Rp2.000 Triliun dengan penduduk 500 juta. Kesimpulan yang tepat adalah...", 
+      opts:["Pendapatan per kapita Negara A lebih tinggi dari Negara B","Pendapatan per kapita Negara B lebih tinggi dari Negara A","Pendapatan per kapita keduanya sama","Negara B lebih sejahtera dari Negara A"], ans:0, 
+      exp:"Per kapita A = 1.000 T / 100 Juta = Rp10 Juta/jiwa. Per kapita B = 2.000 T / 500 Juta = Rp4 Juta/jiwa. Jadi, per kapita Negara A (10 Juta) > Negara B (4 Juta).",
+      media:`<div style="font-size:13px; color:#475569; text-align:left;"><b>Negara A:</b> 1.000 / 100 = 10.<br><b>Negara B:</b> 2.000 / 500 = 4.<br>Meskipun PDB B lebih besar, penduduknya jauh lebih banyak.</div>`},
+    {tag:"Manfaat Pendapatan Nasional", 
+      q:"Salah satu manfaat utama dari perhitungan pendapatan nasional bagi suatu negara adalah...", 
+      opts:["Mengetahui besarnya pajak yang harus dibayar rakyat","Mengukur tingkat kemajuan dan pertumbuhan ekonomi negara dari tahun ke tahun","Menentukan harga barang impor","Menghitung jumlah pengangguran di desa"], ans:1, 
+      exp:"Dengan membandingkan pendapatan nasional tahun ini dengan tahun sebelumnya, pemerintah dapat mengukur laju pertumbuhan ekonomi dan mengevaluasi kinerja pembangunan.",
+      media:`<div style="font-size:13px; color:#475569; text-align:left;"><b>Manfaat Pendapatan Nasional:</b><br>1. Mengukur pertumbuhan ekonomi.<br>2. Mengetahui struktur perekonomian.<br>3. Membandingkan ekonomi antar negara.<br>4. Merumuskan kebijakan pemerintah.</div>`}
+  ];
+
+  const TOTAL = QS.length;
+  
+  // Memory / LocalStorage Setup
+  let userAnswers = JSON.parse(localStorage.getItem('ips_answers_v1')) || {};
+  let currentIdx = parseInt(localStorage.getItem('ips_idx_v1')) || 0;
+  
+  // DOM Elements
+  const app = document.getElementById('app');
+  const scoreDisplay = document.getElementById('scoreDisplay');
+  const progressBar = document.getElementById('progressBar');
+
+  // Audio API
+  let actx = null;
+  function playSound(type) {
+    if (!actx) {
+      try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e) {}
+    }
+    if (!actx) return;
+    const t = actx.currentTime;
+    const osc = actx.createOscillator();
+    const gain = actx.createGain();
+    
+    osc.connect(gain);
+    gain.connect(actx.destination);
+    
+    if (type === 'correct') {
+      osc.type = 'sine'; osc.frequency.setValueAtTime(660, t);
+      gain.gain.setValueAtTime(0.1, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
+      osc.start(t); osc.stop(t + 0.15);
+      setTimeout(() => {
+        const osc2 = actx.createOscillator();
+        osc2.connect(gain); osc2.type = 'sine'; osc2.frequency.setValueAtTime(880, t + 0.1);
+        osc2.start(t + 0.1); osc2.stop(t + 0.25);
+      }, 100);
+    } else if (type === 'wrong') {
+      osc.type = 'triangle'; osc.frequency.setValueAtTime(220, t);
+      gain.gain.setValueAtTime(0.1, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
+      osc.start(t); osc.stop(t + 0.2);
+    } else {
+      osc.type = 'square'; osc.frequency.setValueAtTime(440, t);
+      gain.gain.setValueAtTime(0.05, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
+      osc.start(t); osc.stop(t + 0.05);
+    }
+  }
+
+  // SVG Icons
+  const iconCheck = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+  const iconCross = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>`;
+  const iconArrowLeft = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>`;
+  const iconArrowRight = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>`;
+  const iconTrash = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>`;
+  const iconTrophy = `<svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#0ea5e9" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>`;
+
+  function getScore() {
+    let sc = 0;
+    for (let i = 0; i < TOTAL; i++) {
+      if (userAnswers[i] === QS[i].ans) sc++;
+    }
+    return sc;
+  }
+
+  function saveMemory() {
+    localStorage.setItem('ips_answers_v1', JSON.stringify(userAnswers));
+    localStorage.setItem('ips_idx_v1', currentIdx);
+  }
+
+  function updateUI() {
+    const sc = getScore();
+    scoreDisplay.textContent = sc;
+    progressBar.style.width = ((currentIdx + 1) / TOTAL) * 100 + '%';
+  }
+
+  function render() {
+    if (currentIdx >= TOTAL) {
+      return renderDone();
+    }
+
+    const q = QS[currentIdx];
+    const answeredIdx = userAnswers[currentIdx];
+    const isAnswered = answeredIdx !== undefined;
+
+    let html = `<div class="card">`;
+    html += `<span class="tag">Soal ${currentIdx + 1} dari ${TOTAL} · ${q.tag}</span>`;
+    html += `<div class="q-text">${q.q}</div>`;
+    
+    html += `<div class="options">`;
+    q.opts.forEach((opt, i) => {
+      let cls = 'opt';
+      let disabled = isAnswered ? 'disabled' : '';
+      
+      if (isAnswered) {
+        if (i === q.ans) cls += ' correct';
+        else if (i === answeredIdx) cls += ' wrong';
+      }
+
+      html += `<button class="${cls}" ${disabled} onclick="window.pickAnswer(${i})">
+        <span class="lt">${String.fromCharCode(65 + i)}</span>
+        <span>${opt}</span>
+      </button>`;
+    });
+    html += `</div>`;
+
+    // Feedback area
+    if (isAnswered) {
+      const isCorrect = answeredIdx === q.ans;
+      html += `<div class="fb show ${isCorrect ? 'ok' : 'no'}">
+        <div class="fb-head">${isCorrect ? iconCheck + ' Jawaban Benar!' : iconCross + ' Jawaban Kurang Tepat'}</div>
+        <p>Kunci Jawaban: <span class="ans">${String.fromCharCode(65 + q.ans)}. ${q.opts[q.ans]}</span></p>
+        ${!isCorrect ? `<p>Jawabanmu: <span class="ans" style="color:#dc2626">${String.fromCharCode(65 + answeredIdx)}. ${q.opts[answeredIdx]}</span></p>` : ''}
+        <div class="exp">
+          <b>Penjelasan Mendalam:</b><br>${q.exp}
+          ${q.media ? `<div class="media-box">${q.media}</div>` : ''}
+        </div>
+      </div>`;
+    } else {
+      html += `<div class="fb" id="fb"></div>`;
+    }
+
+    // Navigation
+    html += `<div class="nav">
+      <button class="btn ghost" onclick="window.resetQuiz()" title="Hapus semua jawaban">${iconTrash} Reset</button>
+      
+      <div class="nav-group">
+        <button class="btn" onclick="window.prevQuestion()" ${currentIdx === 0 ? 'disabled' : ''}>${iconArrowLeft} Undo</button>
+        <button class="btn primary" onclick="window.nextQuestion()" ${!isAnswered && currentIdx < TOTAL - 1 ? 'disabled' : ''}>
+          ${currentIdx === TOTAL - 1 ? 'Selesai' : 'Lanjut'} ${iconArrowRight}
+        </button>
+      </div>
+    </div>`;
+
+    html += `</div>`;
+    app.innerHTML = html;
+    updateUI();
+  }
+
+  // Global actions
+  window.pickAnswer = function(optIdx) {
+    if (userAnswers[currentIdx] !== undefined) return; 
+    
+    userAnswers[currentIdx] = optIdx;
+    saveMemory();
+    const isCorrect = optIdx === QS[currentIdx].ans;
+    playSound(isCorrect ? 'correct' : 'wrong');
+    render(); 
+  };
+
+  window.nextQuestion = function() {
+    if (currentIdx < TOTAL - 1) {
+      currentIdx++;
+      saveMemory();
+      playSound('click');
+      render();
+    } else {
+      saveMemory();
+      renderDone();
+    }
+  };
+
+  window.prevQuestion = function() {
+    if (currentIdx > 0) {
+      currentIdx--;
+      saveMemory();
+      playSound('click');
+      render();
+    }
+  };
+
+  window.resetQuiz = function() {
+    if (confirm("Hapus semua jawaban dan mulai dari awal?")) {
+      userAnswers = {};
+      currentIdx = 0;
+      localStorage.removeItem('ips_answers_v1');
+      localStorage.removeItem('ips_idx_v1');
+      playSound('click');
+      render();
+    }
+  };
+
+  function renderDone() {
+    progressBar.style.width = '100%';
+    const sc = getScore();
+    const pct = Math.round((sc / TOTAL) * 100);
+    let msg = 'Terus semangat belajar IPS!';
+    if (pct >= 90) msg = 'Luar biasa! Kamu sangat menguasai materi Ekonomi ini.';
+    else if (pct >= 75) msg = 'Bagus sekali! Sedikit lagi menuju sempurna.';
+    else if (pct >= 60) msg = 'Cukup baik. Pelajari lagi penjelasannya, ya.';
+
+    app.innerHTML = `
+      <div class="card done">
+        ${iconTrophy}
+        <h2>Kuis Selesai!</h2>
+        <div class="fin">${sc} / ${TOTAL}</div>
+        <div class="sub">${msg}</div>
+        <button class="btn primary" onclick="window.resetQuiz()">${iconTrash} Ulangi dari Awal</button>
+      </div>
+    `;
+    updateUI();
+  }
+
+  // Init
+  render();
+
+});
+</script>
+</body>
+</html>
